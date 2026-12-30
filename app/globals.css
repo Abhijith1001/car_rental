@@ -1,26 +1,225 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --breakpoint-frame: 87.5rem;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Neutrals: deep ink for headings and dark sections, slate for body copy. */
+  --color-ink: #0b1220;
+  --color-ink-2: #1a2333;
+  --color-body: #475467;
+  --color-muted: #667085;
+  --color-surface: #f6f7f9;
+  --color-surface-2: #eef1f5;
+  --color-line: #e4e7ec;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* One brand accent, used sparingly: buttons, links, active states, prices. */
+  --color-primary: #2b59ff;
+  --color-primary-dark: #1e44d6;
+  --color-primary-soft: #eef2ff;
+
+  --color-star: #f5a524;
+  --color-success: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-danger: #d92d20;
+  --color-placeholder: #d9d9d9;
+
+  --font-sans: var(--font-inter-family), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lift: 0 24px 48px -20px rgb(16 24 40 / 0.22);
+  --shadow-float: 0 32px 64px -24px rgb(11 18 32 / 0.35);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Entrance animations for content that is visible on load (no JS needed). */
+  --animate-fade-up: fade-up 0.9s var(--ease-out-expo) both;
+  --animate-fade-in: fade-in 0.6s ease-out both;
+  --animate-hero-zoom: hero-zoom 1.8s var(--ease-out-expo) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes hero-zoom {
+    from {
+      scale: 1.08;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 96px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: #ffffff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(43 89 255 / 0.18);
+  }
+}
+
+@layer components {
+  .text-display {
+    font-size: 36px;
+    line-height: 1.06;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .text-h1 {
+    font-size: 34px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .text-h2 {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  @media (width >= 768px) {
+    .text-display {
+      font-size: 56px;
+    }
+    .text-h1 {
+      font-size: 44px;
+    }
+    .text-h2 {
+      font-size: 36px;
+    }
+  }
+  @media (width >= 1280px) {
+    .text-display {
+      font-size: 68px;
+    }
+    .text-h1 {
+      font-size: 52px;
+    }
+    .text-h2 {
+      font-size: 42px;
+    }
+  }
+
+  /* Small label above headings. */
+  .eyebrow {
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .section-y {
+    padding-block: 56px;
+  }
+  @media (width >= 1024px) {
+    .section-y {
+      padding-block: 96px;
+    }
+  }
+
+  /* Dark panels (stats, CTA): ink with a soft blue glow. */
+  .bg-ink-glow {
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(60% 90% at 100% 0%, rgb(43 89 255 / 0.28) 0%, transparent 60%),
+      radial-gradient(50% 80% at 0% 100%, rgb(43 89 255 / 0.16) 0%, transparent 60%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Scroll reveal. [data-reveal] elements start transparent and ScrollEffects
+   animates them in (Web Animations API) as they enter the viewport; the value
+   ("left", "right", "zoom", "fade", or empty for up) picks the direction and
+   --reveal-i (0, 1, 2…) staggers siblings by 100ms each. Content is only hidden
+   when scripting is on and reduced motion is not requested, so it never stays
+   invisible. Put data-reveal on wrappers with no translate/scale of their own. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+  }
+}
+
+/* Sticky header: gains a frosted background and hairline once the page scrolls,
+   and slides away while scrolling down (back on scroll up, focus or open menu). */
+.site-header {
+  transition:
+    translate 0.45s var(--ease-out-expo),
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+html[data-scrolled] .site-header {
+  background-color: rgb(255 255 255 / 0.85);
+  box-shadow:
+    0 1px 0 rgb(16 24 40 / 0.06),
+    0 12px 32px -20px rgb(16 24 40 / 0.25);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+html[data-scroll-dir="down"] .site-header:not(:focus-within):not(:has([aria-expanded="true"])) {
+  translate: 0 -100%;
+}
+
+/* Date inputs: the native picker opens from anywhere in the field. */
+input[type="date"] {
+  position: relative;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Unlayered so it beats text-colour utilities: hide the empty date's mm/dd/yyyy
+   mask until focused, so the field's placeholder label shows instead. */
+input[type="date"].date-empty:not(:focus) {
+  color: transparent;
 }
